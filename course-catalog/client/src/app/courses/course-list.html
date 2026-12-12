@@ -1,0 +1,31 @@
+<section class="catalog" aria-labelledby="catalog-heading">
+  <h2 id="catalog-heading">Courses</h2>
+
+  @if (courses.isLoading()) {
+    <p class="notice" role="status">Loading courses...</p>
+  } @else if (courses.error()) {
+    <div class="notice notice-error" role="alert">
+      <p>Could not load courses. Check that the API is running.</p>
+      <button type="button" (click)="courses.reload()">Retry</button>
+    </div>
+  } @else if (courses.value().length === 0) {
+    <p class="notice">No courses yet.</p>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Title</th>
+          <th scope="col">Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (course of courses.value(); track course.id) {
+          <tr>
+            <td class="title">{{ course.title }}</td>
+            <td>{{ course.description }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>
