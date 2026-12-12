@@ -46,7 +46,7 @@ course-catalog/
 ## Prerequisites
 
 - .NET SDK 10.0.405 or a later 10.0 feature release
-- Node.js 22.22.3 or later in the 22 line, or 24.15 or later, with npm
+- Node.js 22.22.3 or later in the 22 line, or 24.15 or later in the 24 line, with npm
 - Windows: SQL Server Express 2022 with the instance name `SQLEXPRESS`
 - macOS: Docker Desktop. On Apple Silicon, turn on Rosetta in Settings, General, "Use Rosetta for x86_64/amd64 emulation".
 
@@ -188,5 +188,4 @@ Every error is `application/problem+json`. A 400 lists the field errors under `e
 - **The client shows "Cannot reach the server."** Start the API. The client expects it at `http://localhost:5080`, set in `client/src/environments/environment.development.ts`.
 - **The browser blocks requests with a CORS error.** The API allows only `http://localhost:4200` in Development. Run the client on that port, or add your origin to `Cors:AllowedOrigins` in `appsettings.Development.json`.
 - **A validation error uses the key `title`, not `Title`.** Error keys follow the camelCase JSON names. Read `errors.title` in a client.
-- **`dotnet test` fails with a connection error.** Start the database first. The tests create and drop `CourseCatalog_Tests` on the same server as the app.
-- **Shell loops that build `curl` commands fail in zsh.** zsh does not split unquoted variables into words. Write each command out in full.
+- **`dotnet test` fails with a connection error.** Start the database first. The tests drop and recreate `CourseCatalog_Tests` at the start of each run, on the same server as the app.
