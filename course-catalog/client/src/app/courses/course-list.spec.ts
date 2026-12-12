@@ -61,7 +61,7 @@ describe('CourseList', () => {
   });
 
   it('shows the error alert and loads again on retry', async () => {
-    await answerWith((call) => call.flush(null, { status: 0, statusText: 'Unknown Error' }));
+    await answerWith((call) => call.error(new ProgressEvent('error')));
 
     expect(text('[role="alert"] p')).toBe('Could not load courses. Check that the API is running.');
 
