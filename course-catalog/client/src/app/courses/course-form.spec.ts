@@ -65,6 +65,24 @@ describe('CourseForm', () => {
       expect(text('#title-error')).toBe('Title must be between 3 and 100 characters.');
     });
 
+    it('sends no request and shows the length message for a 101 character title', async () => {
+      type('#title', 'a'.repeat(101));
+      await submit();
+
+      http.expectNone(coursesUrl);
+      expect(text('#title-error')).toBe('Title must be between 3 and 100 characters.');
+      expect(text('#title-count')).toBe('101/100');
+    });
+
+    it('shows the message once the title loses focus, before any submit', async () => {
+      type('#title', 'ab');
+      page.querySelector('#title')?.dispatchEvent(new Event('blur'));
+      await settle();
+
+      expect(text('#title-error')).toBe('Title must be between 3 and 100 characters.');
+      expect(page.querySelector('#title')?.getAttribute('aria-invalid')).toBe('true');
+    });
+
     it('counts the trimmed title length', async () => {
       type('#title', '  Networks  ');
       await settle();
@@ -149,6 +167,27 @@ describe('CourseForm', () => {
 
       expect(text('[role="alert"] p')).toBe('This course no longer exists.');
       expect(page.querySelector('[role="alert"] a')?.getAttribute('href')).toBe('/courses');
+    });
+
+    it('says the course no longer exists when the save returns a 404', async () => {
+      http.expectOne(`${coursesUrl}/7`).flush({ id: 7, title: 'Networks', description: null });
+      await settle();
+      await submit();
+
+      http.expectOne(`${coursesUrl}/7`).flush(null, { status: 404, statusText: 'Not Found' });
+      await settle();
+
+      expect(text('[role="alert"] p')).toBe('This course no longer exists.');
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('says the course could not be loaded when the API is unreachable', async () => {
+      http.expectOne(`${coursesUrl}/7`).error(new ProgressEvent('error'));
+      await settle();
+
+      expect(text('[role="alert"] p')).toBe(
+        'Could not load the course. Check that the API is running.',
+      );
     });
   });
 });
