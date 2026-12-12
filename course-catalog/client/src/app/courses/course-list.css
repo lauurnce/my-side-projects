@@ -23,6 +23,7 @@ table {
 th,
 td {
   padding: 0.85rem 1.25rem;
+  overflow-wrap: anywhere;
   text-align: left;
   vertical-align: top;
 }
