@@ -53,7 +53,7 @@ tbody tr + tr td {
   color: var(--danger);
 }
 
-.delete:hover {
+.delete:hover:not(:disabled) {
   background: var(--danger-surface);
 }
 

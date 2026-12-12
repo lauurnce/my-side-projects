@@ -4,8 +4,10 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -24,6 +26,7 @@ import { CourseService } from './course-service';
 export class CourseList {
   private readonly courseService = inject(CourseService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   protected readonly courses = rxResource({
     stream: () => this.courseService.getAll(),
@@ -35,8 +38,18 @@ export class CourseList {
     return error instanceof HttpErrorResponse ? courseErrorMessage(error) : unexpectedErrorMessage;
   });
 
+  private readonly deletedIds = signal<readonly number[]>([]);
+  protected readonly visibleCourses = computed(() =>
+    this.courses.value().filter(({ id }) => !this.deletedIds().includes(id)),
+  );
+
   protected readonly deletingIds = signal<readonly number[]>([]);
   protected readonly deleteError = signal<string | null>(null);
+
+  protected reload(): void {
+    this.deleteError.set(null);
+    this.courses.reload();
+  }
 
   protected deleteCourse(course: Course): void {
     if (!window.confirm(`Delete "${course.title}"?`)) {
@@ -52,15 +65,21 @@ export class CourseList {
         finalize(() => this.deletingIds.update((ids) => ids.filter((id) => id !== course.id))),
       )
       .subscribe({
-        next: () => this.courses.update((courses) => courses.filter(({ id }) => id !== course.id)),
+        next: () => {
+          this.deletedIds.update((ids) => [...ids, course.id]);
+          this.heading().nativeElement.focus();
+        },
         error: (error: HttpErrorResponse) => this.showDeleteError(error),
       });
   }
 
   private showDeleteError(error: HttpErrorResponse): void {
     this.deleteError.set(courseErrorMessage(error));
-    if (error.status === HttpStatusCode.NotFound) {
-      this.courses.reload();
+    if (error.status !== HttpStatusCode.NotFound) {
+      return;
     }
+
+    this.courses.reload();
+    this.heading().nativeElement.focus();
   }
 }
