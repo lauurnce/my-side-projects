@@ -1,0 +1,54 @@
+<section class="editor" aria-labelledby="form-heading">
+  <h2 id="form-heading">{{ heading() }}</h2>
+
+  @switch (status()) {
+    @case ('loading') {
+      <p class="notice" role="status">Loading course...</p>
+    }
+    @case ('missing') {
+      <div class="notice notice-error" role="alert">
+        <p>This course no longer exists.</p>
+        <a routerLink="/courses">Back to courses</a>
+      </div>
+    }
+    @case ('unavailable') {
+      <div class="notice notice-error" role="alert">
+        <p>Could not load the course. Check that the API is running.</p>
+        <a routerLink="/courses">Back to courses</a>
+      </div>
+    }
+    @default {
+      @if (saveFailed()) {
+        <p class="notice notice-error" role="alert">Could not save the course. Try again.</p>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="field">
+          <label for="title">Title</label>
+          <input
+            id="title"
+            type="text"
+            formControlName="title"
+            autocomplete="off"
+            [attr.aria-invalid]="titleError() ? 'true' : null"
+            aria-describedby="title-error title-count"
+          />
+          <div class="field-footer">
+            <p id="title-error" class="field-error">{{ titleError() }}</p>
+            <p id="title-count" class="field-count">{{ titleLength() }}/{{ titleMaxLength }}</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="description">Description <span class="optional">optional</span></label>
+          <textarea id="description" formControlName="description" rows="4"></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit" [disabled]="saving()">{{ saving() ? 'Saving...' : 'Save' }}</button>
+          <a routerLink="/courses">Cancel</a>
+        </div>
+      </form>
+    }
+  }
+</section>
