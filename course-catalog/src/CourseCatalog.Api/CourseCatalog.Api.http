@@ -1,0 +1,76 @@
+@baseUrl = http://localhost:5080
+@courseId = 1
+@missingCourseId = 999999
+
+### Create a course
+POST {{baseUrl}}/api/courses
+Content-Type: application/json
+
+{
+  "title": "Web Development Fundamentals",
+  "description": "HTML, CSS and JavaScript basics."
+}
+
+### List courses
+GET {{baseUrl}}/api/courses
+
+### Get a course by id
+GET {{baseUrl}}/api/courses/{{courseId}}
+
+### Update a course
+PUT {{baseUrl}}/api/courses/{{courseId}}
+Content-Type: application/json
+
+{
+  "title": "Web Development with Angular",
+  "description": "Components, services and forms."
+}
+
+### Delete a course
+DELETE {{baseUrl}}/api/courses/{{courseId}}
+
+### Get a missing course
+GET {{baseUrl}}/api/courses/{{missingCourseId}}
+
+### Create with a blank title
+POST {{baseUrl}}/api/courses
+Content-Type: application/json
+
+{
+  "title": ""
+}
+
+### Create with a whitespace-only title
+POST {{baseUrl}}/api/courses
+Content-Type: application/json
+
+{
+  "title": "   "
+}
+
+### Create with a 2-character title
+POST {{baseUrl}}/api/courses
+Content-Type: application/json
+
+{
+  "title": "ab"
+}
+
+### Create with a 101-character title
+POST {{baseUrl}}/api/courses
+Content-Type: application/json
+
+{
+  "title": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
+
+### Update a missing course
+PUT {{baseUrl}}/api/courses/{{missingCourseId}}
+Content-Type: application/json
+
+{
+  "title": "Web Development with Angular"
+}
+
+### Delete a missing course
+DELETE {{baseUrl}}/api/courses/{{missingCourseId}}
