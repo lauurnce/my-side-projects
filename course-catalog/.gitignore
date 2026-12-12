@@ -10,3 +10,6 @@ dist/
 .env
 TestResults/
 coverage/
+out-tsc/
+npm-debug.log*
+.DS_Store
