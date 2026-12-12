@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '../../environments/environment';
@@ -68,7 +69,7 @@ describe('CourseService', () => {
 
   it('passes errors to the subscriber', () => {
     let status: number | undefined;
-    service.getAll().subscribe({ error: (error) => (status = error.status) });
+    service.getAll().subscribe({ error: (error: HttpErrorResponse) => (status = error.status) });
 
     http.expectOne(coursesUrl).flush(null, { status: 500, statusText: 'Server Error' });
     expect(status).toBe(500);

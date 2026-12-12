@@ -27,9 +27,13 @@ describe('CourseList', () => {
     vi.restoreAllMocks();
   });
 
+  async function settle(): Promise<void> {
+    await TestBed.inject(ApplicationRef).whenStable();
+  }
+
   async function answerWith(answer: (call: TestRequest) => void): Promise<void> {
     answer(http.expectOne(coursesUrl));
-    await TestBed.inject(ApplicationRef).whenStable();
+    await settle();
   }
 
   function text(selector: string): string | undefined {
@@ -106,12 +110,12 @@ describe('CourseList', () => {
     async function clickDelete(isConfirmed: boolean, title = 'Algorithms'): Promise<void> {
       vi.spyOn(window, 'confirm').mockReturnValue(isConfirmed);
       deleteButton(title)?.click();
-      await TestBed.inject(ApplicationRef).whenStable();
+      await settle();
     }
 
     async function answerDelete(status: number, statusText: string): Promise<void> {
       http.expectOne(`${coursesUrl}/2`).flush(null, { status, statusText });
-      await TestBed.inject(ApplicationRef).whenStable();
+      await settle();
     }
 
     it('asks with the course title and removes the row after a confirmed delete', async () => {
@@ -156,7 +160,7 @@ describe('CourseList', () => {
     it('says the server cannot be reached and keeps the row when there is no response', async () => {
       await clickDelete(true);
       http.expectOne(`${coursesUrl}/2`).error(new ProgressEvent('error'));
-      await TestBed.inject(ApplicationRef).whenStable();
+      await settle();
 
       expect(titles()).toEqual(['Algorithms', 'Networks']);
       expect(text('[role="alert"]')).toBe(

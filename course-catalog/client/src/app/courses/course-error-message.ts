@@ -2,8 +2,8 @@ import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 
 const noResponseStatus = 0;
 
-export const unreachableServerMessage = 'Cannot reach the server. Check that the API is running.';
-export const missingCourseMessage = 'This course no longer exists.';
+const unreachableServerMessage = 'Cannot reach the server. Check that the API is running.';
+const missingCourseMessage = 'This course no longer exists.';
 export const unexpectedErrorMessage = 'Something went wrong. Please try again.';
 
 export function courseErrorMessage(error: HttpErrorResponse): string {

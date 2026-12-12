@@ -139,11 +139,8 @@ describe('CourseForm', () => {
       );
       expect(page.querySelector<HTMLInputElement>('#title')?.value).toBe('Compiler Design');
     });
-  });
 
-  describe('adding a course when the server fails', () => {
     it('shows the general message for a 500', async () => {
-      await settle();
       type('#title', 'Compiler Design');
       await submit();
 
@@ -152,11 +149,8 @@ describe('CourseForm', () => {
 
       expect(text('[role="alert"]')).toBe('Something went wrong. Please try again.');
     });
-  });
 
-  describe('adding a course when a 400 has no title message', () => {
-    it('shows the server message above the form and leaves the title valid', async () => {
-      await settle();
+    it('shows a 400 without a title message above the form and leaves the title valid', async () => {
       type('#title', 'Compiler Design');
       await submit();
 
@@ -216,7 +210,7 @@ describe('CourseForm', () => {
       expect(navigate).not.toHaveBeenCalled();
     });
 
-    it('says the course could not be loaded when the API is unreachable', async () => {
+    it('says the server cannot be reached when the course cannot be loaded', async () => {
       http.expectOne(`${coursesUrl}/7`).error(new ProgressEvent('error'));
       await settle();
 
