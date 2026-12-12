@@ -1,0 +1,59 @@
+:root {
+  --paper: #f5f0e6;
+  --surface: #fffdf8;
+  --ink: #1d2b2a;
+  --muted: #5d6662;
+  --rule: #ddd5c4;
+  --accent: #c8963e;
+  --accent-light: #e6c27a;
+  --danger: #8a2c1f;
+  --danger-surface: #fbeee9;
+  --danger-rule: #e4b8ab;
+  --focus: #2b6cb0;
+  --radius: 6px;
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+button:hover {
+  background: #2c3f3d;
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
