@@ -3,38 +3,6 @@
   gap: 1.25rem;
 }
 
-h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.notice {
-  margin: 0;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--muted);
-}
-
-.notice-error {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  border-color: var(--danger-rule);
-  background: var(--danger-surface);
-  color: var(--danger);
-}
-
-.notice-error p {
-  margin: 0;
-}
-
 table {
   width: 100%;
   border-collapse: collapse;
