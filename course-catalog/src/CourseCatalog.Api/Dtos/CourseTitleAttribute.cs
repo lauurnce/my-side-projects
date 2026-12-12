@@ -3,7 +3,7 @@ using CourseCatalog.Api.Models;
 
 namespace CourseCatalog.Api.Dtos;
 
-[AttributeUsage(AttributeTargets.Parameter | AttributeTargets.Property)]
+[AttributeUsage(AttributeTargets.Property)]
 public sealed class CourseTitleAttribute : ValidationAttribute
 {
     private const string RequiredMessage = "Title is required.";
