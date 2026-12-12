@@ -2,6 +2,7 @@
   --paper: #f5f0e6;
   --surface: #fffdf8;
   --ink: #1d2b2a;
+  --ink-hover: #2c3f3d;
   --muted: #5d6662;
   --rule: #ddd5c4;
   --accent: #c8963e;
@@ -46,7 +47,7 @@ button {
 }
 
 button:hover {
-  background: #2c3f3d;
+  background: var(--ink-hover);
 }
 
 button:active {
