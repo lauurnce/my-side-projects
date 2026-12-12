@@ -14,9 +14,15 @@ import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { CourseRequest } from './course';
-import { courseErrorMessage, titleValidationMessage } from './course-error-message';
+import {
+  courseErrorMessage,
+  missingCourseMessage,
+  titleValidationMessage,
+} from './course-error-message';
 import { CourseService } from './course-service';
 import { titleMaximumLength, validateTitle } from './course-title';
+
+const courseIdPattern = /^[1-9]\d*$/;
 
 @Component({
   selector: 'app-course-form',
@@ -53,6 +59,11 @@ export class CourseForm implements OnInit {
   ngOnInit(): void {
     const id = this.id();
     if (id === undefined) {
+      return;
+    }
+
+    if (!courseIdPattern.test(id)) {
+      this.fatalError.set(missingCourseMessage);
       return;
     }
 

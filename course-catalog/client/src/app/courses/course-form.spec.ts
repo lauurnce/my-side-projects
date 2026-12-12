@@ -168,6 +168,19 @@ describe('CourseForm', () => {
     });
   });
 
+  describe('opening an id that is not a whole number', () => {
+    it.each(['0x2', '1e1', '2.0', '0', 'abc'])(
+      'says the course no longer exists for "%s" without a request',
+      async (id) => {
+        fixture.componentRef.setInput('id', id);
+        await settle();
+
+        http.expectNone(`${coursesUrl}/${id}`);
+        expect(text('[role="alert"] p')).toBe('This course no longer exists.');
+      },
+    );
+  });
+
   describe('editing a course', () => {
     beforeEach(() => {
       fixture.componentRef.setInput('id', '7');
