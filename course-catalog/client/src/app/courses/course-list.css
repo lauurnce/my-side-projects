@@ -63,14 +63,13 @@ tbody tr + tr td {
 
   tr,
   td,
-  .row-actions {
-    white-space: nowrap;
-    text-align: right;
-  }
-
   .title {
     display: block;
     width: auto;
+  }
+
+  .row-actions {
+    text-align: left;
   }
 
   td {
