@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { CourseList } from './course-list';
 
@@ -15,7 +16,7 @@ describe('CourseList', () => {
   let page: HTMLElement;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClientTesting()] });
     http = TestBed.inject(HttpTestingController);
     page = TestBed.createComponent(CourseList).nativeElement;
     TestBed.tick();
@@ -55,9 +56,18 @@ describe('CourseList', () => {
       [...row.querySelectorAll('td')].map((cell) => cell.textContent?.trim()),
     );
     expect(rows).toEqual([
-      ['Algorithms', 'Sorting and searching.'],
-      ['Networks', ''],
+      ['Algorithms', 'Sorting and searching.', 'Edit'],
+      ['Networks', '', 'Edit'],
     ]);
+  });
+
+  it('links to the add form and to the edit form of each course', async () => {
+    await answerWith((call) => call.flush([{ id: 2, title: 'Algorithms', description: null }]));
+
+    expect(page.querySelector('.catalog-header a')?.getAttribute('href')).toBe('/courses/new');
+    const editLink = page.querySelector('tbody a');
+    expect(editLink?.getAttribute('href')).toBe('/courses/2/edit');
+    expect(editLink?.getAttribute('aria-label')).toBe('Edit Algorithms');
   });
 
   it('shows the error alert and loads again on retry', async () => {

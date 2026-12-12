@@ -3,6 +3,14 @@
   gap: 1.25rem;
 }
 
+.catalog-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -32,6 +40,11 @@ tbody tr + tr td {
   border-top: 1px solid var(--rule);
 }
 
+.row-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
 .title {
   font-family: var(--font-display);
   font-size: 1.05rem;
@@ -50,6 +63,11 @@ tbody tr + tr td {
 
   tr,
   td,
+  .row-actions {
+    white-space: nowrap;
+    text-align: right;
+  }
+
   .title {
     display: block;
     width: auto;

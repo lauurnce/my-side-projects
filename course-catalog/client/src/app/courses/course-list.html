@@ -1,5 +1,8 @@
 <section class="catalog" aria-labelledby="catalog-heading">
-  <h2 id="catalog-heading">Courses</h2>
+  <div class="catalog-header">
+    <h2 id="catalog-heading">Courses</h2>
+    <a class="button" routerLink="/courses/new">Add course</a>
+  </div>
 
   @if (courses.isLoading()) {
     <p class="notice" role="status">Loading courses...</p>
@@ -16,6 +19,7 @@
         <tr>
           <th scope="col">Title</th>
           <th scope="col">Description</th>
+          <th scope="col">Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -23,6 +27,13 @@
           <tr>
             <td class="title">{{ course.title }}</td>
             <td>{{ course.description }}</td>
+            <td class="row-actions">
+              <a
+                [routerLink]="['/courses', course.id, 'edit']"
+                [attr.aria-label]="'Edit ' + course.title"
+                >Edit</a
+              >
+            </td>
           </tr>
         }
       </tbody>
