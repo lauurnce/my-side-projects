@@ -22,7 +22,10 @@ describe('CourseList', () => {
     TestBed.tick();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.restoreAllMocks();
+  });
 
   async function answerWith(answer: (call: TestRequest) => void): Promise<void> {
     answer(http.expectOne(coursesUrl));
@@ -53,11 +56,11 @@ describe('CourseList', () => {
     );
 
     const rows = [...page.querySelectorAll('tbody tr')].map((row) =>
-      [...row.querySelectorAll('td')].map((cell) => cell.textContent?.trim()),
+      [...row.querySelectorAll('td')].map((cell) => cell.textContent?.trim().replace(/\s+/g, ' ')),
     );
     expect(rows).toEqual([
-      ['Algorithms', 'Sorting and searching.', 'Edit'],
-      ['Networks', '', 'Edit'],
+      ['Algorithms', 'Sorting and searching.', 'Edit Delete'],
+      ['Networks', '', 'Edit Delete'],
     ]);
   });
 
@@ -73,12 +76,80 @@ describe('CourseList', () => {
   it('shows the error alert and loads again on retry', async () => {
     await answerWith((call) => call.error(new ProgressEvent('error')));
 
-    expect(text('[role="alert"] p')).toBe('Could not load courses. Check that the API is running.');
+    expect(text('[role="alert"] p')).toBe(
+      'Cannot reach the server. Check that the API is running.',
+    );
 
     page.querySelector<HTMLButtonElement>('[role="alert"] button')?.click();
     TestBed.tick();
     await answerWith((call) => call.flush([]));
 
     expect(text('.notice')).toBe('No courses yet.');
+  });
+
+  describe('deleting a course', () => {
+    const courses = [
+      { id: 2, title: 'Algorithms', description: null },
+      { id: 1, title: 'Networks', description: null },
+    ];
+
+    beforeEach(async () => answerWith((call) => call.flush(courses)));
+
+    function deleteButton(): HTMLButtonElement | null {
+      return page.querySelector<HTMLButtonElement>('button[aria-label="Delete Algorithms"]');
+    }
+
+    function titles(): (string | undefined)[] {
+      return [...page.querySelectorAll('.title')].map((cell) => cell.textContent?.trim());
+    }
+
+    async function clickDelete(isConfirmed: boolean): Promise<void> {
+      vi.spyOn(window, 'confirm').mockReturnValue(isConfirmed);
+      deleteButton()?.click();
+      await TestBed.inject(ApplicationRef).whenStable();
+    }
+
+    async function answerDelete(status: number, statusText: string): Promise<void> {
+      http.expectOne(`${coursesUrl}/2`).flush(null, { status, statusText });
+      await TestBed.inject(ApplicationRef).whenStable();
+    }
+
+    it('asks with the course title and removes the row after a confirmed delete', async () => {
+      await clickDelete(true);
+
+      expect(window.confirm).toHaveBeenCalledWith('Delete "Algorithms"?');
+      expect(deleteButton()?.disabled).toBe(true);
+      await answerDelete(204, 'No Content');
+
+      expect(titles()).toEqual(['Networks']);
+      expect(page.querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it('sends no request when the confirm is cancelled', async () => {
+      await clickDelete(false);
+
+      http.expectNone(`${coursesUrl}/2`);
+      expect(titles()).toEqual(['Algorithms', 'Networks']);
+    });
+
+    it('keeps the row and shows the message after a 500', async () => {
+      await clickDelete(true);
+      await answerDelete(500, 'Server Error');
+
+      expect(titles()).toEqual(['Algorithms', 'Networks']);
+      expect(text('[role="alert"]')).toBe('Something went wrong. Please try again.');
+      expect(deleteButton()?.disabled).toBe(false);
+    });
+
+    it('says the course no longer exists and reloads the list after a 404', async () => {
+      await clickDelete(true);
+      http.expectOne(`${coursesUrl}/2`).flush(null, { status: 404, statusText: 'Not Found' });
+      TestBed.tick();
+
+      expect(text('[role="alert"]')).toBe('This course no longer exists.');
+      await answerWith((call) => call.flush([courses[1]]));
+      expect(titles()).toEqual(['Networks']);
+      expect(text('[role="alert"]')).toBe('This course no longer exists.');
+    });
   });
 });

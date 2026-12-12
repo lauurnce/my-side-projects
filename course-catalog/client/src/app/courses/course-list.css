@@ -45,6 +45,18 @@ tbody tr + tr td {
   text-align: right;
 }
 
+.delete {
+  margin-left: 1rem;
+  padding: 0.25rem 0.7rem;
+  border-color: var(--danger-rule);
+  background: transparent;
+  color: var(--danger);
+}
+
+.delete:hover {
+  background: var(--danger-surface);
+}
+
 .title {
   font-family: var(--font-display);
   font-size: 1.05rem;

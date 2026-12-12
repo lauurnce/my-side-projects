@@ -4,11 +4,15 @@
     <a class="button" routerLink="/courses/new">Add course</a>
   </div>
 
+  @if (deleteError()) {
+    <p class="notice notice-error" role="alert">{{ deleteError() }}</p>
+  }
+
   @if (courses.isLoading()) {
     <p class="notice" role="status">Loading courses...</p>
   } @else if (courses.error()) {
     <div class="notice notice-error" role="alert">
-      <p>Could not load courses. Check that the API is running.</p>
+      <p>{{ loadError() }}</p>
       <button type="button" (click)="courses.reload()">Retry</button>
     </div>
   } @else if (courses.value().length === 0) {
@@ -33,6 +37,15 @@
                 [attr.aria-label]="'Edit ' + course.title"
                 >Edit</a
               >
+              <button
+                type="button"
+                class="delete"
+                [disabled]="deletingIds().includes(course.id)"
+                [attr.aria-label]="'Delete ' + course.title"
+                (click)="deleteCourse(course)"
+              >
+                Delete
+              </button>
             </td>
           </tr>
         }
