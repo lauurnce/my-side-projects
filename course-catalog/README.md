@@ -41,7 +41,7 @@ course-catalog/
 - `Dtos/` holds the request and response records and the title validation attribute.
 - `Data/Migrations/` holds the EF Core migration that creates the `Courses` table.
 - `client/src/app/courses/` holds the course service, the list, the form and their tests.
-- `CourseCatalog.Api.http` holds twelve sample requests for an HTTP client.
+- `CourseCatalog.Api.http` holds twelve sample requests for an HTTP client. Run "Create a course" first, then set `@courseId` at the top of the file to the id it returns.
 
 ## Prerequisites
 
@@ -184,6 +184,7 @@ Every error is `application/problem+json`. A 400 lists the field errors under `e
 - **The API stops with "Connection string 'CourseCatalog' is missing."** On macOS, run the user-secrets step again. On Windows, check `appsettings.json`.
 - **The API cannot log in to SQL Server on macOS.** The password in user-secrets no longer matches `.env`. Run the user-secrets step again. If you changed `.env` after the first start, the container still uses the old password until you remove its volume with `docker compose down -v`, which deletes the data.
 - **The container exits or stays unhealthy on Apple Silicon.** Turn on Rosetta in Docker Desktop and stay on the 2022 image.
+- **The API cannot find the SQL Server instance on Windows.** Check that the SQL Server (SQLEXPRESS) service is running. For an instance with another name, save your own connection string: `dotnet user-secrets set "ConnectionStrings:CourseCatalog" "Server=localhost\<instance>;Database=CourseCatalog;Trusted_Connection=True;TrustServerCertificate=True" --project src/CourseCatalog.Api`. The API, `dotnet ef` and the tests all read it.
 - **Port 1433 is already in use.** Stop the other SQL Server, or change the port in `compose.yaml` and in the connection string.
 - **The client shows "Cannot reach the server."** Start the API. The client expects it at `http://localhost:5080`, set in `client/src/environments/environment.development.ts`.
 - **The browser blocks requests with a CORS error.** The API allows only `http://localhost:4200` in Development. Run the client on that port, or add your origin to `Cors:AllowedOrigins` in `appsettings.Development.json`.
