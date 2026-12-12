@@ -1,0 +1,93 @@
+name: course-catalog
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "course-catalog/**"
+      - ".github/workflows/course-catalog.yml"
+  pull_request:
+    paths:
+      - "course-catalog/**"
+      - ".github/workflows/course-catalog.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: course-catalog-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: Build and test the API
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: course-catalog
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    services:
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_PID: Express
+          MSSQL_SA_PASSWORD: Throwaway-ci-only-1
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Throwaway-ci-only-1 -Q 'SELECT 1' -b -o /dev/null"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+          --health-start-period 20s
+    steps:
+      - name: Check out the code (actions/checkout v6.0.2)
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Set up .NET 10 (actions/setup-dotnet v6.1.0)
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          global-json-file: course-catalog/global.json
+      - name: Build
+        run: dotnet build CourseCatalog.slnx
+      - name: Check formatting
+        run: dotnet format CourseCatalog.slnx --verify-no-changes --no-restore
+      - name: Test on SQL Server 2022
+        run: dotnet test CourseCatalog.slnx --no-build
+        env:
+          ConnectionStrings__CourseCatalog: Server=localhost,1433;Database=CourseCatalog;User Id=sa;Password=Throwaway-ci-only-1;TrustServerCertificate=True
+
+  client:
+    name: Lint, test and build the client
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: course-catalog/client
+    steps:
+      - name: Check out the code (actions/checkout v6.0.2)
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - name: Set up Node 24 (actions/setup-node v7.1.0)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: course-catalog/client/package-lock.json
+      - name: Install packages
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Check formatting
+        run: npm run format:check
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
