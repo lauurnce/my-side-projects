@@ -22,8 +22,25 @@ export function courseErrorMessage(error: HttpErrorResponse): string {
   return unexpectedErrorMessage;
 }
 
+export function titleValidationMessage(error: HttpErrorResponse): string | null {
+  return firstText(validationErrors(error)['title']);
+}
+
 function firstValidationMessage(error: HttpErrorResponse): string | null {
-  const problem = error.error as { errors?: Record<string, unknown> } | null;
-  const messages: unknown[] = Object.values(problem?.errors ?? {}).flat();
-  return messages.find((message) => typeof message === 'string') ?? null;
+  return firstText(Object.values(validationErrors(error)).flat());
+}
+
+function validationErrors(error: HttpErrorResponse): Record<string, unknown> {
+  const problem = error.error as { errors?: unknown } | null;
+  const errors = problem?.errors;
+  return typeof errors === 'object' && errors !== null ? { ...errors } : {};
+}
+
+function firstText(values: unknown): string | null {
+  if (!Array.isArray(values)) {
+    return null;
+  }
+
+  const candidates: unknown[] = values;
+  return candidates.find((value) => typeof value === 'string') ?? null;
 }

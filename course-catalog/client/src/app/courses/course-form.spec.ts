@@ -154,6 +154,26 @@ describe('CourseForm', () => {
     });
   });
 
+  describe('adding a course when a 400 has no title message', () => {
+    it('shows the server message above the form and leaves the title valid', async () => {
+      await settle();
+      type('#title', 'Compiler Design');
+      await submit();
+
+      http
+        .expectOne(coursesUrl)
+        .flush(
+          { errors: { description: ['Description is too long.'] } },
+          { status: 400, statusText: 'Bad Request' },
+        );
+      await settle();
+
+      expect(text('[role="alert"]')).toBe('Description is too long.');
+      expect(text('#title-error')).toBe('');
+      expect(page.querySelector('#title')?.getAttribute('aria-invalid')).toBeNull();
+    });
+  });
+
   describe('editing a course', () => {
     beforeEach(() => {
       fixture.componentRef.setInput('id', '7');

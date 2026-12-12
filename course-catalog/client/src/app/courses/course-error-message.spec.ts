@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { courseErrorMessage } from './course-error-message';
+import { courseErrorMessage, titleValidationMessage } from './course-error-message';
 
 describe('courseErrorMessage', () => {
   it('says the server cannot be reached when there is no response', () => {
@@ -23,6 +23,26 @@ describe('courseErrorMessage', () => {
     });
 
     expect(courseErrorMessage(error)).toBe('Title is required.');
+  });
+
+  it('falls back to the general message for a 400 whose errors are not a list of fields', () => {
+    const error = new HttpErrorResponse({ status: 400, error: { errors: 'Bad request' } });
+
+    expect(courseErrorMessage(error)).toBe('Something went wrong. Please try again.');
+  });
+
+  it('reads the title message only from the title field', () => {
+    const withTitle = new HttpErrorResponse({
+      status: 400,
+      error: { errors: { title: ['Title is required.'] } },
+    });
+    const withoutTitle = new HttpErrorResponse({
+      status: 400,
+      error: { errors: { description: ['Description is too long.'] } },
+    });
+
+    expect(titleValidationMessage(withTitle)).toBe('Title is required.');
+    expect(titleValidationMessage(withoutTitle)).toBeNull();
   });
 
   it('falls back to the general message for a 400 without field errors', () => {

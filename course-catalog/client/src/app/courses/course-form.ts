@@ -14,7 +14,7 @@ import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { CourseRequest } from './course';
-import { courseErrorMessage } from './course-error-message';
+import { courseErrorMessage, titleValidationMessage } from './course-error-message';
 import { CourseService } from './course-service';
 import { titleMaxLength, validateTitle } from './course-title';
 
@@ -115,8 +115,9 @@ export class CourseForm implements OnInit {
       return;
     }
 
-    if (error.status === HttpStatusCode.BadRequest) {
-      this.form.controls.title.setErrors({ message });
+    const titleMessage = titleValidationMessage(error);
+    if (error.status === HttpStatusCode.BadRequest && titleMessage !== null) {
+      this.form.controls.title.setErrors({ message: titleMessage });
       return;
     }
 
