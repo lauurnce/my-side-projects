@@ -81,7 +81,8 @@ tbody tr + tr td {
   }
 
   tr,
-  td {
+  td,
+  .title {
     display: block;
     width: auto;
   }
