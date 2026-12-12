@@ -25,7 +25,7 @@ public sealed class CoursesController(CatalogDbContext catalog) : ControllerBase
 
     [HttpGet("{id:int}")]
     [ProducesResponseType<CourseResponse>(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CourseResponse>> GetById(int id, CancellationToken cancellationToken)
     {
         var course = await catalog.Courses
@@ -60,7 +60,7 @@ public sealed class CoursesController(CatalogDbContext catalog) : ControllerBase
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> Update(int id, CourseRequest request, CancellationToken cancellationToken)
     {
         var course = await catalog.Courses.FindAsync([id], cancellationToken);
@@ -78,7 +78,7 @@ public sealed class CoursesController(CatalogDbContext catalog) : ControllerBase
 
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         var course = await catalog.Courses.FindAsync([id], cancellationToken);
