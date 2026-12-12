@@ -28,6 +28,22 @@ public sealed class CoursesApiTests(CatalogApiFactory factory) : IClassFixture<C
     }
 
     [Fact]
+    public async Task List_OrdersByTitleThenId()
+    {
+        var later = await CreateCourseAsync("Ordering check B", null);
+        var firstOfPair = await CreateCourseAsync("Ordering check A", null);
+        var secondOfPair = await CreateCourseAsync("Ordering check A", null);
+
+        var courses = await client.GetFromJsonAsync<CourseResponse[]>(CoursesUrl);
+
+        Assert.NotNull(courses);
+        var orderingIds = courses
+            .Where(course => course.Title.StartsWith("Ordering check"))
+            .Select(course => course.Id);
+        Assert.Equal([firstOfPair.Id, secondOfPair.Id, later.Id], orderingIds);
+    }
+
+    [Fact]
     public async Task Create_WithValidTitle_ReturnsCreatedWithLocationAndTrimmedTitle()
     {
         var response = await client.PostAsJsonAsync(CoursesUrl, new { title = "  Database Systems  " });
@@ -82,6 +98,20 @@ public sealed class CoursesApiTests(CatalogApiFactory factory) : IClassFixture<C
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal(ProblemJson, response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task Update_WithBlankTitle_ReturnsBadRequestProblemWithTheTitleMessage()
+    {
+        var created = await CreateCourseAsync("Human Computer Interaction", null);
+
+        var response = await client.PutAsJsonAsync($"{CoursesUrl}/{created.Id}", new { title = "  " });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(ProblemJson, response.Content.Headers.ContentType?.MediaType);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+        Assert.NotNull(problem);
+        Assert.Equal(["Title is required."], problem.Errors["title"]);
     }
 
     [Fact]
