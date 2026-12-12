@@ -9,10 +9,11 @@ namespace CourseCatalog.Api.Tests;
 public sealed class CoursesApiTests(CatalogApiFactory factory) : IClassFixture<CatalogApiFactory>
 {
     private const string CoursesUrl = "/api/courses";
-    private const string MissingCourseUrl = "/api/courses/999999";
+    private const string MissingCourseUrl = $"{CoursesUrl}/999999";
     private const string ProblemJson = "application/problem+json";
+    private const string TenCharacters = "abcdefghij";
     private const string TooLongTitle =
-        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+        $"{TenCharacters}{TenCharacters}{TenCharacters}{TenCharacters}{TenCharacters}{TenCharacters}{TenCharacters}{TenCharacters}{TenCharacters}{TenCharacters}k";
 
     private readonly HttpClient client = factory.CreateClient();
 
@@ -144,7 +145,6 @@ public sealed class CoursesApiTests(CatalogApiFactory factory) : IClassFixture<C
         Assert.NotNull(course);
         Assert.Null(course.Description);
     }
-
 
     private async Task<CourseResponse> CreateCourseAsync(string title, string? description)
     {
