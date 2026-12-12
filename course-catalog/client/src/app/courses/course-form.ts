@@ -43,7 +43,9 @@ export class CourseForm implements OnInit {
   protected readonly saving = signal(false);
   protected readonly submitted = signal(false);
   protected readonly saveFailed = signal(false);
-  protected readonly heading = computed(() => (this.id() ? 'Edit course' : 'Add course'));
+  protected readonly heading = computed(() =>
+    this.id() === undefined ? 'Add course' : 'Edit course',
+  );
 
   private readonly title = toSignal(this.form.controls.title.valueChanges, { initialValue: '' });
   protected readonly titleLength = computed(() => this.title().trim().length);
@@ -70,7 +72,8 @@ export class CourseForm implements OnInit {
   protected titleError(): string | null {
     const title = this.form.controls.title;
     const isShown = title.touched || this.submitted();
-    return isShown && title.errors ? title.errors['message'] : null;
+    const message: unknown = isShown ? title.errors?.['message'] : null;
+    return typeof message === 'string' ? message : null;
   }
 
   protected save(): void {
@@ -123,6 +126,12 @@ export class CourseForm implements OnInit {
 }
 
 function serverTitleMessage(error: HttpErrorResponse): string | null {
-  const messages: unknown = error.error?.errors?.title;
-  return Array.isArray(messages) && typeof messages[0] === 'string' ? messages[0] : null;
+  const problem = error.error as { errors?: { title?: unknown } } | null;
+  const messages = problem?.errors?.title;
+  if (!Array.isArray(messages)) {
+    return null;
+  }
+
+  const first: unknown = messages[0];
+  return typeof first === 'string' ? first : null;
 }

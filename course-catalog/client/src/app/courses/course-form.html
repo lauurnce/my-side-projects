@@ -34,7 +34,7 @@
             aria-describedby="title-error title-count"
           />
           <div class="field-footer">
-            <p id="title-error" class="field-error">{{ titleError() }}</p>
+            <p id="title-error" class="field-error" aria-live="polite">{{ titleError() }}</p>
             <p id="title-count" class="field-count">{{ titleLength() }}/{{ titleMaxLength }}</p>
           </div>
         </div>
