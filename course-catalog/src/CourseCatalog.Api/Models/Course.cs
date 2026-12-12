@@ -4,12 +4,12 @@ namespace CourseCatalog.Api.Models;
 
 public sealed class Course
 {
-    public const int TitleMinLength = 3;
-    public const int TitleMaxLength = 100;
+    public const int TitleMinimumLength = 3;
+    public const int TitleMaximumLength = 100;
 
     public int Id { get; set; }
 
-    [MaxLength(TitleMaxLength)]
+    [MaxLength(TitleMaximumLength)]
     public required string Title { get; set; }
 
     public string? Description { get; set; }

@@ -16,7 +16,7 @@ import { Observable } from 'rxjs';
 import { CourseRequest } from './course';
 import { courseErrorMessage, titleValidationMessage } from './course-error-message';
 import { CourseService } from './course-service';
-import { titleMaxLength, validateTitle } from './course-title';
+import { titleMaximumLength, validateTitle } from './course-title';
 
 @Component({
   selector: 'app-course-form',
@@ -32,7 +32,7 @@ export class CourseForm implements OnInit {
 
   readonly id = input<string>();
 
-  protected readonly titleMaxLength = titleMaxLength;
+  protected readonly titleMaximumLength = titleMaximumLength;
   protected readonly form = inject(NonNullableFormBuilder).group({
     title: ['', validateTitle],
     description: [''],
@@ -41,7 +41,7 @@ export class CourseForm implements OnInit {
   protected readonly loading = signal(false);
   protected readonly fatalError = signal<string | null>(null);
   protected readonly saving = signal(false);
-  protected readonly submitted = signal(false);
+  private readonly submitted = signal(false);
   protected readonly saveError = signal<string | null>(null);
   protected readonly heading = computed(() =>
     this.id() === undefined ? 'Add course' : 'Edit course',

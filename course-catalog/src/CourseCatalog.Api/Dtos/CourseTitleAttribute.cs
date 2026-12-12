@@ -9,7 +9,7 @@ public sealed class CourseTitleAttribute : ValidationAttribute
     private const string RequiredMessage = "Title is required.";
 
     private static readonly string LengthMessage =
-        $"Title must be between {Course.TitleMinLength} and {Course.TitleMaxLength} characters.";
+        $"Title must be between {Course.TitleMinimumLength} and {Course.TitleMaximumLength} characters.";
 
     protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
     {
@@ -19,7 +19,7 @@ public sealed class CourseTitleAttribute : ValidationAttribute
             return new ValidationResult(RequiredMessage);
         }
 
-        if (title.Length < Course.TitleMinLength || title.Length > Course.TitleMaxLength)
+        if (title.Length < Course.TitleMinimumLength || title.Length > Course.TitleMaximumLength)
         {
             return new ValidationResult(LengthMessage);
         }

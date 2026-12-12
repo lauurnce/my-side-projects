@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using CourseCatalog.Api.Dtos;
+using CourseCatalog.Api.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CourseCatalog.Api.Tests;
@@ -154,8 +155,8 @@ public sealed class CoursesApiTests(CatalogApiFactory factory) : IClassFixture<C
     }
 
     [Theory]
-    [InlineData(3)]
-    [InlineData(100)]
+    [InlineData(Course.TitleMinimumLength)]
+    [InlineData(Course.TitleMaximumLength)]
     public async Task Create_WithTitleAtLengthLimit_ReturnsCreated(int length)
     {
         var title = new string('a', length);
