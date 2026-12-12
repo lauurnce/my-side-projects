@@ -127,15 +127,30 @@ describe('CourseForm', () => {
       expect(navigate).not.toHaveBeenCalled();
     });
 
-    it('shows a general message and keeps the typed values when the save fails', async () => {
+    it('says the server cannot be reached and keeps the typed values when the save fails', async () => {
       type('#title', 'Compiler Design');
       await submit();
 
       http.expectOne(coursesUrl).error(new ProgressEvent('error'));
       await settle();
 
-      expect(text('[role="alert"]')).toBe('Could not save the course. Try again.');
+      expect(text('[role="alert"]')).toBe(
+        'Cannot reach the server. Check that the API is running.',
+      );
       expect(page.querySelector<HTMLInputElement>('#title')?.value).toBe('Compiler Design');
+    });
+  });
+
+  describe('adding a course when the server fails', () => {
+    it('shows the general message for a 500', async () => {
+      await settle();
+      type('#title', 'Compiler Design');
+      await submit();
+
+      http.expectOne(coursesUrl).flush(null, { status: 500, statusText: 'Server Error' });
+      await settle();
+
+      expect(text('[role="alert"]')).toBe('Something went wrong. Please try again.');
     });
   });
 
@@ -186,7 +201,7 @@ describe('CourseForm', () => {
       await settle();
 
       expect(text('[role="alert"] p')).toBe(
-        'Could not load the course. Check that the API is running.',
+        'Cannot reach the server. Check that the API is running.',
       );
     });
   });

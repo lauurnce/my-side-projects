@@ -14,10 +14,9 @@ import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { CourseRequest } from './course';
+import { courseErrorMessage } from './course-error-message';
 import { CourseService } from './course-service';
 import { titleMaxLength, validateTitle } from './course-title';
-
-type FormStatus = 'ready' | 'loading' | 'missing' | 'unavailable';
 
 @Component({
   selector: 'app-course-form',
@@ -39,10 +38,11 @@ export class CourseForm implements OnInit {
     description: [''],
   });
 
-  protected readonly status = signal<FormStatus>('ready');
+  protected readonly loading = signal(false);
+  protected readonly fatalError = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly submitted = signal(false);
-  protected readonly saveFailed = signal(false);
+  protected readonly saveError = signal<string | null>(null);
   protected readonly heading = computed(() =>
     this.id() === undefined ? 'Add course' : 'Edit course',
   );
@@ -56,16 +56,19 @@ export class CourseForm implements OnInit {
       return;
     }
 
-    this.status.set('loading');
+    this.loading.set(true);
     this.courseService
       .getById(Number(id))
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (course) => {
           this.form.setValue({ title: course.title, description: course.description ?? '' });
-          this.status.set('ready');
+          this.loading.set(false);
         },
-        error: (error: HttpErrorResponse) => this.status.set(this.statusAfterFailedLoad(error)),
+        error: (error: HttpErrorResponse) => {
+          this.loading.set(false);
+          this.fatalError.set(courseErrorMessage(error));
+        },
       });
   }
 
@@ -83,7 +86,7 @@ export class CourseForm implements OnInit {
     }
 
     this.saving.set(true);
-    this.saveFailed.set(false);
+    this.saveError.set(null);
     this.sendCourse()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -106,32 +109,17 @@ export class CourseForm implements OnInit {
 
   private showSaveError(error: HttpErrorResponse): void {
     this.saving.set(false);
+    const message = courseErrorMessage(error);
     if (error.status === HttpStatusCode.NotFound) {
-      this.status.set('missing');
+      this.fatalError.set(message);
       return;
     }
 
-    const titleMessage = serverTitleMessage(error);
-    if (titleMessage === null) {
-      this.saveFailed.set(true);
+    if (error.status === HttpStatusCode.BadRequest) {
+      this.form.controls.title.setErrors({ message });
       return;
     }
 
-    this.form.controls.title.setErrors({ message: titleMessage });
+    this.saveError.set(message);
   }
-
-  private statusAfterFailedLoad(error: HttpErrorResponse): FormStatus {
-    return error.status === HttpStatusCode.NotFound ? 'missing' : 'unavailable';
-  }
-}
-
-function serverTitleMessage(error: HttpErrorResponse): string | null {
-  const problem = error.error as { errors?: { title?: unknown } } | null;
-  const messages = problem?.errors?.title;
-  if (!Array.isArray(messages)) {
-    return null;
-  }
-
-  const first: unknown = messages[0];
-  return typeof first === 'string' ? first : null;
 }
