@@ -15,6 +15,8 @@ const checkoutSection = document.querySelector('#checkout');
 const checkoutNote = document.querySelector('#checkout-note');
 const checkoutForm = document.querySelector('#checkout-form');
 
+let currentUser = null;
+
 function cartTotal(items) {
   return items.reduce((total, item) => total + item.price * item.quantity, 0);
 }
@@ -140,6 +142,6 @@ async function placeOrder(formData) {
   }
 }
 
-const currentUser = await startPage();
 handleSubmit(checkoutForm, alertRegion, placeOrder);
+currentUser = await startPage();
 syncCartWithShop();
