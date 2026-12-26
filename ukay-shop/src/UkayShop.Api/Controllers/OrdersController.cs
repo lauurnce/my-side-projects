@@ -14,6 +14,13 @@ public class OrdersController(UkayShopDbContext dbContext, CheckoutService check
 {
     private const string PaymentConfirmedAlert = "Payment Confirmed";
 
+    private static readonly Dictionary<string, string[]> AllowedCurrentStatuses = new()
+    {
+        ["Shipped"] = ["Confirmed"],
+        ["Delivered"] = ["Shipped"],
+        ["Cancelled"] = ["Pending", "Confirmed"]
+    };
+
     private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [Authorize]
@@ -151,6 +158,36 @@ public class OrdersController(UkayShopDbContext dbContext, CheckoutService check
         {
             return Problem(statusCode: StatusCodes.Status409Conflict, detail: alert);
         }
+
+        return NoContent();
+    }
+
+    [Authorize(Roles = Roles.Admin)]
+    [HttpPatch("{id:int}/status")]
+    public async Task<IActionResult> UpdateStatus(
+        int id,
+        UpdateOrderStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        var order = await dbContext.Orders.FindAsync([id], cancellationToken);
+
+        if (order is null)
+        {
+            return NotFound();
+        }
+
+        var isAllowedMove = AllowedCurrentStatuses.TryGetValue(request.Status, out var currentStatuses)
+            && currentStatuses.Contains(order.OrderStatus);
+
+        if (!isAllowedMove)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: $"An order that is {order.OrderStatus} cannot be moved to {request.Status}.");
+        }
+
+        order.OrderStatus = request.Status;
+        await dbContext.SaveChangesAsync(cancellationToken);
 
         return NoContent();
     }
