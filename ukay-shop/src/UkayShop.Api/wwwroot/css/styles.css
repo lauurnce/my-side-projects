@@ -252,7 +252,7 @@ textarea {
 
 .alert {
   padding: var(--space-3) var(--space-4);
-  border-left: 6px solid var(--sako-red);
+  border: 1.5px solid var(--sako-red);
   border-radius: var(--radius);
   background: #fde9eb;
   font-weight: 600;
