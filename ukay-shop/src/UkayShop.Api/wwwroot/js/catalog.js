@@ -1,6 +1,6 @@
 import { api, ApiError } from './api.js';
 import { addToCart, quantityInCart } from './cart.js';
-import { el, formatPeso, productImage, showListState } from './dom.js';
+import { el, formatPeso, productPhoto, showListState } from './dom.js';
 import { clearAlert, showAlert } from './forms.js';
 import { startPage } from './session.js';
 
@@ -33,7 +33,7 @@ function refreshCartButton(button, product) {
   button.textContent = allInCart ? 'All in your cart' : 'Add to cart';
 }
 
-function productCard(product) {
+function productCard(product, lazy) {
   const size = product.size === ONE_SIZE ? ONE_SIZE : `Size ${product.size}`;
   const details = [product.brand, size, product.condition].filter(Boolean).join(', ');
   const button = el('button', { type: 'button', className: 'button' });
@@ -46,7 +46,7 @@ function productCard(product) {
 
   return el('li', { className: 'product-card' },
     el('div', { className: 'product-photo' },
-      productImage(product.imageUrl, product.name),
+      productPhoto(product.imageUrl, product.name, lazy),
       el('p', { className: 'price-tag', textContent: formatPeso(product.price) })),
     el('h2', { textContent: product.name }),
     el('p', { className: 'product-meta', textContent: details }),
@@ -76,7 +76,8 @@ async function loadProducts() {
       showListState(productList, 'No products match. Clear the search or pick another category.');
       return;
     }
-    productList.replaceChildren(...products.map(productCard));
+    const firstRowLength = getComputedStyle(productList).gridTemplateColumns.split(' ').length;
+    productList.replaceChildren(...products.map((product, index) => productCard(product, index >= firstRowLength)));
   } catch (error) {
     if (!(error instanceof ApiError)) {
       throw error;

@@ -1,6 +1,6 @@
 import { api, ApiError } from './api.js';
 import { clearCart, readCart, removeFromCart, setQuantity, writeCart } from './cart.js';
-import { el, formatPeso, productImage, showListState } from './dom.js';
+import { el, formatPeso, productPhoto, showListState } from './dom.js';
 import { handleSubmit, showAlert } from './forms.js';
 import { startPage } from './session.js';
 
@@ -29,7 +29,7 @@ function clampQuantity(value, stock) {
   return Math.min(quantity, stock);
 }
 
-function cartRow(item) {
+function cartRow(item, index) {
   const inputId = `quantity-${item.productId}`;
   const quantityInput = el('input', { type: 'number', id: inputId, min: 1, max: item.stock, value: item.quantity });
   quantityInput.addEventListener('change', () => {
@@ -45,7 +45,7 @@ function cartRow(item) {
   });
 
   return el('li', { className: 'cart-item' },
-    productImage(item.imageUrl, item.name),
+    productPhoto(item.imageUrl, item.name, index > 0),
     el('div', {},
       el('h2', { textContent: item.name }),
       el('p', { className: 'product-meta', textContent: `${formatPeso(item.price)} each, ${item.stock} in stock` })),

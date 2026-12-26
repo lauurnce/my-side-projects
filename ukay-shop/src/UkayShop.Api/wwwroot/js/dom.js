@@ -1,5 +1,3 @@
-const PLACEHOLDER_IMAGE = 'images/placeholder.svg';
-
 const pesoFormat = new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' });
 const dateFormat = new Intl.DateTimeFormat('en-PH', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -33,12 +31,15 @@ export function showTableState(tableBody, columnCount, message) {
   tableBody.replaceChildren(el('tr', {}, cell));
 }
 
-export function productImage(imageUrl, productName) {
-  const image = el('img', { src: imageUrl || PLACEHOLDER_IMAGE, alt: productName, loading: 'lazy' });
-  image.addEventListener('error', () => {
-    image.src = PLACEHOLDER_IMAGE;
-  }, { once: true });
-  return image;
+export function productPhoto(imageUrl, productName, lazy) {
+  const frame = el('div', { className: 'photo' });
+  if (!imageUrl) {
+    return frame;
+  }
+  const image = el('img', { alt: productName, width: 700, height: 700, loading: lazy ? 'lazy' : 'eager', src: imageUrl });
+  image.addEventListener('error', () => image.remove(), { once: true });
+  frame.append(image);
+  return frame;
 }
 
 export function statusBadge(status) {

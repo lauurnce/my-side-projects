@@ -357,11 +357,16 @@ td.list-state {
   position: relative;
 }
 
-.product-photo img {
-  width: 100%;
-  aspect-ratio: 4 / 5;
+.photo {
+  overflow: hidden;
+  aspect-ratio: 1;
   border-radius: var(--radius);
   background: var(--photo);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -438,12 +443,8 @@ td.list-state {
   border-bottom: 1.5px solid var(--line);
 }
 
-.cart-item img {
+.cart-item .photo {
   width: 4rem;
-  aspect-ratio: 4 / 5;
-  border-radius: var(--radius);
-  background: var(--photo);
-  object-fit: cover;
 }
 
 .cart-item-controls {
