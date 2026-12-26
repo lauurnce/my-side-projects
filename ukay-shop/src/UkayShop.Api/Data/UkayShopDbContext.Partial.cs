@@ -10,5 +10,7 @@ public partial class UkayShopDbContext
         modelBuilder.Entity<Product>()
             .Property(product => product.StockQuantity)
             .ValueGeneratedNever();
+        modelBuilder.Entity<CustomerDirectory>().ToView("Customer_Directory");
+        modelBuilder.Entity<OrderSummary>().ToView("Order_Summary");
     }
 }
