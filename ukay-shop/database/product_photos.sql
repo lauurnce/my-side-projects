@@ -40,3 +40,14 @@ INSERT IGNORE INTO Products (ProductID, CategoryID, ProductName, Brand, ItemSize
 (40, 5, 'Polka Dot Bow Flats', NULL, '8', 'Good', 230.00, 1, 'images/p40.jpg'),
 (41, 5, 'Navy Leather Ballet Flats', NULL, '9', 'Like New', 360.00, 1, 'images/p41.jpg'),
 (42, 5, 'Navy Suede Ballet Flats', NULL, '7', 'Good', 270.00, 2, 'images/p42.jpg');
+
+INSERT IGNORE INTO Products (ProductID, CategoryID, ProductName, Brand, ItemSize, ItemCondition, Price, StockQuantity, ImageURL) VALUES
+(43, 1, 'Plaid Short-Sleeve Shirt', NULL, 'L', 'Good', 160.00, 1, 'images/p43.jpg'),
+(44, 2, 'Washed Wide-Leg Jeans', NULL, '30', 'Good', 300.00, 2, 'images/p44.jpg'),
+(45, 6, 'Sage Nylon Crossbody Bag', NULL, 'One Size', 'Like New', 220.00, 1, 'images/p45.jpg'),
+(46, 5, 'Cream Court Sneakers', NULL, '9', 'Good', 450.00, 1, 'images/p46.jpg'),
+(47, 1, 'Green Camp Collar Shirt', NULL, 'M', 'Like New', 190.00, 1, 'images/p47.jpg'),
+(48, 7, 'Olive Digital Watch', NULL, 'One Size', 'Good', 280.00, 1, 'images/p48.jpg'),
+(49, 7, 'Black Belt with Chrome Buckle', NULL, 'M', 'Good', 140.00, 1, 'images/p49.jpg'),
+(50, 6, 'Olive Canvas Messenger Bag', NULL, 'One Size', 'Good', 240.00, 1, 'images/p50.jpg'),
+(51, 5, 'Black Platform Oxfords', NULL, '8', 'Good', 520.00, 1, 'images/p51.jpg');
