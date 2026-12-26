@@ -5,6 +5,7 @@ import { clearAlert, showAlert } from './forms.js';
 import { startPage } from './session.js';
 
 const SEARCH_DELAY_MS = 250;
+const ONE_SIZE = 'One Size';
 
 const filters = document.querySelector('#filters');
 const categorySelect = document.querySelector('#category');
@@ -33,7 +34,8 @@ function refreshCartButton(button, product) {
 }
 
 function productCard(product) {
-  const details = [product.brand, `Size ${product.size}`, product.condition].filter(Boolean).join(', ');
+  const size = product.size === ONE_SIZE ? ONE_SIZE : `Size ${product.size}`;
+  const details = [product.brand, size, product.condition].filter(Boolean).join(', ');
   const button = el('button', { type: 'button', className: 'button' });
   refreshCartButton(button, product);
   button.addEventListener('click', () => {
