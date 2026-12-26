@@ -46,4 +46,21 @@ public class ProductsController(UkayShopDbContext dbContext) : ControllerBase
             .Select(ToResponse)
             .ToListAsync(cancellationToken);
     }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<ProductResponse>> GetById(int id, CancellationToken cancellationToken)
+    {
+        var product = await dbContext.Products
+            .AsNoTracking()
+            .Where(product => product.ProductId == id)
+            .Select(ToResponse)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        return product;
+    }
 }
