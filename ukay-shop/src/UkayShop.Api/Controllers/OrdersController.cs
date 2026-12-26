@@ -101,4 +101,29 @@ public class OrdersController(UkayShopDbContext dbContext, CheckoutService check
                 row.TotalAmount))
             .ToList();
     }
+
+    [Authorize(Roles = Roles.Admin)]
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<OrderSummaryResponse>>> GetAll(
+        [FromQuery] string? status,
+        CancellationToken cancellationToken)
+    {
+        var orders = dbContext.OrderSummaries.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            orders = orders.Where(order => order.OrderStatus == status.Trim());
+        }
+
+        return await orders
+            .OrderByDescending(order => order.OrderDate)
+            .Select(order => new OrderSummaryResponse(
+                order.OrderId,
+                order.CustomerName,
+                order.OrderDate,
+                order.OrderStatus,
+                (int)(order.TotalItems ?? 0),
+                order.TotalAmount ?? 0))
+            .ToListAsync(cancellationToken);
+    }
 }
