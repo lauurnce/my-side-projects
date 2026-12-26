@@ -126,4 +126,29 @@ public class ProductsController(UkayShopDbContext dbContext) : ControllerBase
         product.StockQuantity = request.Stock;
         product.ImageUrl = request.ImageUrl?.Trim();
     }
+
+    [Authorize(Roles = AdminRole)]
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(
+        int id,
+        ProductRequest request,
+        CancellationToken cancellationToken)
+    {
+        var product = await dbContext.Products.FindAsync([id], cancellationToken);
+
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        if (await FindCategoryNameAsync(request.CategoryId, cancellationToken) is null)
+        {
+            return CategoryNotFound();
+        }
+
+        Apply(request, product);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        return NoContent();
+    }
 }
