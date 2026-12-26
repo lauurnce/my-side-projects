@@ -1,0 +1,15 @@
+@host = http://localhost:5025
+
+GET {{host}}/api/health
+
+###
+
+GET {{host}}/api/categories
+
+###
+
+GET {{host}}/api/products
+
+###
+
+GET {{host}}/api/products/1
