@@ -1,15 +1,16 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using UkayShop.Api.Data;
 using UkayShop.Api.Dtos;
+using UkayShop.Api.Services;
 
 namespace UkayShop.Api.Controllers;
 
 [ApiController]
 [Route("api/orders")]
-public class OrdersController(UkayShopDbContext dbContext) : ControllerBase
+public class OrdersController(UkayShopDbContext dbContext, CheckoutService checkoutService) : ControllerBase
 {
     private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -52,5 +53,33 @@ public class OrdersController(UkayShopDbContext dbContext) : ControllerBase
         }
 
         return order;
+    }
+
+    [Authorize(Roles = Roles.Customer)]
+    [HttpPost]
+    public async Task<IActionResult> Checkout(CheckoutRequest request, CancellationToken cancellationToken)
+    {
+        if (request.Items.DistinctBy(item => item.ProductId).Count() != request.Items.Count)
+        {
+            ModelState.AddModelError(nameof(CheckoutRequest.Items), "Each product can appear only once.");
+            return ValidationProblem(ModelState);
+        }
+
+        var result = await checkoutService.PlaceOrderAsync(CurrentUserId, request, cancellationToken);
+
+        if (result.Outcome == CheckoutOutcome.ProductNotFound)
+        {
+            ModelState.AddModelError(nameof(CheckoutRequest.Items), result.Message!);
+            return ValidationProblem(ModelState);
+        }
+
+        if (result.Outcome == CheckoutOutcome.InsufficientStock)
+        {
+            return Problem(statusCode: StatusCodes.Status409Conflict, detail: result.Message);
+        }
+
+        var order = await GetById(result.OrderId, cancellationToken);
+
+        return CreatedAtAction(nameof(GetById), new { id = result.OrderId }, order.Value);
     }
 }
