@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin | Ukay Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/admin.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">Ukay Shop</a>
+    <nav id="site-nav" aria-label="Main">
+      <ul></ul>
+    </nav>
+  </header>
+  <main id="main">
+    <h1>Shop admin</h1>
+    <p class="status" role="status" id="admin-status"></p>
+    <p class="alert" role="alert" id="alert" hidden></p>
+    <section class="admin-section" aria-labelledby="products-heading">
+      <div class="section-header">
+        <h2 id="products-heading">Products</h2>
+        <button type="button" class="button" id="add-product">Add product</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Category</th>
+              <th scope="col">Size</th>
+              <th scope="col">Condition</th>
+              <th scope="col" class="numeric">Price</th>
+              <th scope="col" class="numeric">Stock</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="product-rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <dialog id="product-dialog" aria-labelledby="product-dialog-heading">
+      <h2 id="product-dialog-heading">Add product</h2>
+      <form class="form-stack" id="product-form" method="post" novalidate>
+        <p class="alert" role="alert" id="product-dialog-alert" hidden></p>
+        <div class="field">
+          <label for="product-name">Name</label>
+          <input type="text" id="product-name" name="name" required maxlength="100" aria-describedby="product-name-error">
+          <p class="field-error" id="product-name-error" data-error-for="name"></p>
+        </div>
+        <div class="field-pair">
+          <div class="field">
+            <label for="product-category">Category</label>
+            <select id="product-category" name="categoryId" required aria-describedby="product-category-error"></select>
+            <p class="field-error" id="product-category-error" data-error-for="categoryId"></p>
+          </div>
+          <div class="field">
+            <label for="product-brand">Brand, optional</label>
+            <input type="text" id="product-brand" name="brand" maxlength="50" aria-describedby="product-brand-error">
+            <p class="field-error" id="product-brand-error" data-error-for="brand"></p>
+          </div>
+        </div>
+        <div class="field-pair">
+          <div class="field">
+            <label for="product-size">Size</label>
+            <input type="text" id="product-size" name="size" required maxlength="10" aria-describedby="product-size-error">
+            <p class="field-error" id="product-size-error" data-error-for="size"></p>
+          </div>
+          <div class="field">
+            <label for="product-condition">Condition</label>
+            <select id="product-condition" name="condition" required aria-describedby="product-condition-error">
+              <option>Like New</option>
+              <option>Good</option>
+              <option>Fair</option>
+            </select>
+            <p class="field-error" id="product-condition-error" data-error-for="condition"></p>
+          </div>
+        </div>
+        <div class="field-pair">
+          <div class="field">
+            <label for="product-price">Price in pesos</label>
+            <input type="number" id="product-price" name="price" required min="0.01" step="0.01" aria-describedby="product-price-error">
+            <p class="field-error" id="product-price-error" data-error-for="price"></p>
+          </div>
+          <div class="field">
+            <label for="product-stock">Stock</label>
+            <input type="number" id="product-stock" name="stock" required min="0" step="1" aria-describedby="product-stock-error">
+            <p class="field-error" id="product-stock-error" data-error-for="stock"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="product-image">Image path, optional</label>
+          <input type="text" id="product-image" name="imageUrl" maxlength="255" aria-describedby="product-image-error">
+          <p class="field-error" id="product-image-error" data-error-for="imageUrl"></p>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="button button-quiet" data-close-dialog>Cancel</button>
+          <button type="submit" class="button">Save product</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="delete-dialog" aria-labelledby="delete-dialog-heading">
+      <h2 id="delete-dialog-heading">Delete product</h2>
+      <form class="form-stack" id="delete-form" method="post" novalidate>
+        <p class="alert" role="alert" id="delete-dialog-alert" hidden></p>
+        <p id="delete-dialog-text"></p>
+        <div class="dialog-actions">
+          <button type="button" class="button button-quiet" data-close-dialog>Keep product</button>
+          <button type="submit" class="button button-danger">Delete product</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>
