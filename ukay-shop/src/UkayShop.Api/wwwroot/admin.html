@@ -44,6 +44,38 @@
         </table>
       </div>
     </section>
+    <section class="admin-section" aria-labelledby="orders-heading">
+      <div class="section-header">
+        <h2 id="orders-heading">Orders</h2>
+        <div class="field">
+          <label for="order-status-filter">Show status</label>
+          <select id="order-status-filter">
+            <option value="">All statuses</option>
+            <option>Pending</option>
+            <option>Confirmed</option>
+            <option>Shipped</option>
+            <option>Delivered</option>
+            <option>Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Order</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Placed</th>
+              <th scope="col" class="numeric">Items</th>
+              <th scope="col" class="numeric">Total</th>
+              <th scope="col">Status</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="order-rows"></tbody>
+        </table>
+      </div>
+    </section>
     <dialog id="product-dialog" aria-labelledby="product-dialog-heading">
       <h2 id="product-dialog-heading">Add product</h2>
       <form class="form-stack" id="product-form" method="post" novalidate>
@@ -112,6 +144,21 @@
         <div class="dialog-actions">
           <button type="button" class="button button-quiet" data-close-dialog>Keep product</button>
           <button type="submit" class="button button-danger">Delete product</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="payment-dialog" aria-labelledby="payment-dialog-heading">
+      <h2 id="payment-dialog-heading">Confirm payment</h2>
+      <form class="form-stack" id="payment-form" method="post" novalidate>
+        <p class="alert" role="alert" id="payment-dialog-alert" hidden></p>
+        <div class="field">
+          <label for="payment-reference">Reference number</label>
+          <input type="text" id="payment-reference" name="referenceNumber" required maxlength="30" autocomplete="off" aria-describedby="payment-reference-error">
+          <p class="field-error" id="payment-reference-error" data-error-for="referenceNumber"></p>
+        </div>
+        <div class="dialog-actions">
+          <button type="button" class="button button-quiet" data-close-dialog>Cancel</button>
+          <button type="submit" class="button">Confirm payment</button>
         </div>
       </form>
     </dialog>

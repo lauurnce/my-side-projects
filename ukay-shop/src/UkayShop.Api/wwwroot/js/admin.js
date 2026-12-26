@@ -1,3 +1,4 @@
+import { startOrders } from './admin-orders.js';
 import { startProducts } from './admin-products.js';
 import { startPage } from './session.js';
 
@@ -7,4 +8,5 @@ for (const button of document.querySelectorAll('[data-close-dialog]')) {
 
 if (await startPage({ requiredRole: 'Admin' })) {
   startProducts();
+  startOrders();
 }
