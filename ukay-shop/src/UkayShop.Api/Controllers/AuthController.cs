@@ -1,6 +1,9 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 using UkayShop.Api.Data;
 using UkayShop.Api.Dtos;
 using UkayShop.Api.Models.Entities;
@@ -43,5 +46,47 @@ public class AuthController(UkayShopDbContext dbContext, IPasswordHasher<User> p
         return Created(
             "/api/auth/me",
             new CurrentUserResponse(user.UserId, user.FullName, user.Email, user.UserRole));
+    }
+
+    [HttpPost("login")]
+    public async Task<ActionResult<CurrentUserResponse>> Login(
+        LoginRequest request,
+        CancellationToken cancellationToken)
+    {
+        var email = request.Email.Trim();
+        var user = await dbContext.Users
+            .AsNoTracking()
+            .FirstOrDefaultAsync(user => user.Email == email, cancellationToken);
+
+        if (user is null || !PasswordMatches(user, request.Password))
+        {
+            return Problem(
+                statusCode: StatusCodes.Status401Unauthorized,
+                detail: "Invalid email or password.");
+        }
+
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            CreatePrincipal(user));
+
+        return new CurrentUserResponse(user.UserId, user.FullName, user.Email, user.UserRole);
+    }
+
+    private bool PasswordMatches(User user, string password)
+    {
+        var result = passwordHasher.VerifyHashedPassword(user, user.PasswordHash, password);
+        return result != PasswordVerificationResult.Failed;
+    }
+
+    private static ClaimsPrincipal CreatePrincipal(User user)
+    {
+        Claim[] claims =
+        [
+            new(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+            new(ClaimTypes.Name, user.FullName),
+            new(ClaimTypes.Role, user.UserRole)
+        ];
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        return new ClaimsPrincipal(identity);
     }
 }
