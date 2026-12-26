@@ -45,7 +45,7 @@ function toFieldName(serverKey) {
   return serverKey.charAt(0).toLowerCase() + serverKey.slice(1);
 }
 
-export function showProblem(form, alertRegion, error) {
+function showProblem(form, alertRegion, error) {
   const serverErrors = Object.entries(error.problem?.errors ?? {});
   const unmatchedMessages = serverErrors
     .filter(([key, messages]) => !setFieldError(form, toFieldName(key), messages.join(' ')))
