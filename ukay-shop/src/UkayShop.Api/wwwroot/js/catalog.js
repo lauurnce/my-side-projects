@@ -8,7 +8,7 @@ const SEARCH_DELAY_MS = 250;
 const ONE_SIZE = 'One Size';
 
 const filters = document.querySelector('#filters');
-const categorySelect = document.querySelector('#category');
+const categoryChips = document.querySelector('#category');
 const productList = document.querySelector('#products');
 const alertRegion = document.querySelector('#alert');
 const statusRegion = document.querySelector('#status');
@@ -16,18 +16,25 @@ const statusRegion = document.querySelector('#status');
 let latestRequest = 0;
 let searchTimer;
 
+function stockState(product) {
+  if (product.stock === 0) {
+    return 'sold';
+  }
+  return product.stock === 1 ? 'last' : 'available';
+}
+
 function stockLabel(product) {
   if (product.stock === 0) {
-    return 'Sold out';
+    return 'Sold';
   }
-  return `${product.stock} left`;
+  return product.stock === 1 ? 'Last piece' : `${product.stock} left`;
 }
 
 function refreshCartButton(button, product) {
   const allInCart = quantityInCart(product.id) >= product.stock;
   button.disabled = allInCart;
   if (product.stock === 0) {
-    button.textContent = 'Sold out';
+    button.textContent = 'Sold';
     return;
   }
   button.textContent = allInCart ? 'All in your cart' : 'Add to cart';
@@ -36,6 +43,7 @@ function refreshCartButton(button, product) {
 function productCard(product, lazy) {
   const size = product.size === ONE_SIZE ? ONE_SIZE : `Size ${product.size}`;
   const details = [product.brand, size, product.condition].filter(Boolean).join(', ');
+  const pieceNumber = String(product.id).padStart(2, '0');
   const button = el('button', { type: 'button', className: 'button' });
   refreshCartButton(button, product);
   button.addEventListener('click', () => {
@@ -44,13 +52,14 @@ function productCard(product, lazy) {
     statusRegion.textContent = `${product.name} added to your cart.`;
   });
 
-  return el('li', { className: 'product-card' },
-    el('div', { className: 'product-photo' },
-      productPhoto(product.imageUrl, product.name, lazy),
-      el('p', { className: 'price-tag', textContent: formatPeso(product.price) })),
+  return el('li', { className: 'product-card', 'data-stock-state': stockState(product) },
+    productPhoto(product.imageUrl, product.name, lazy),
+    el('p', { className: 'piece-row' },
+      el('span', { textContent: `Piece ${pieceNumber}` }),
+      el('span', { className: 'product-stock', textContent: stockLabel(product) })),
     el('h2', { textContent: product.name }),
     el('p', { className: 'product-meta', textContent: details }),
-    el('p', { className: 'product-stock', textContent: stockLabel(product) }),
+    el('p', { className: 'product-price', textContent: formatPeso(product.price) }),
     button);
 }
 
@@ -90,8 +99,10 @@ async function loadProducts() {
 async function loadCategories() {
   try {
     const categories = await api.get('/api/categories');
-    categorySelect.append(...categories.map((category) =>
-      el('option', { value: category.id, textContent: category.name })));
+    categoryChips.append(...categories.map((category) =>
+      el('label', { className: 'chip' },
+        el('input', { type: 'radio', name: 'categoryId', value: category.id }),
+        el('span', { textContent: category.name }))));
   } catch (error) {
     if (!(error instanceof ApiError)) {
       throw error;
@@ -101,7 +112,7 @@ async function loadCategories() {
 }
 
 filters.addEventListener('submit', (event) => event.preventDefault());
-categorySelect.addEventListener('change', loadProducts);
+categoryChips.addEventListener('change', loadProducts);
 document.querySelector('#search').addEventListener('input', () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(loadProducts, SEARCH_DELAY_MS);

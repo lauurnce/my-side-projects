@@ -21,19 +21,22 @@
   <main id="main">
     <section class="shop-intro">
       <h1>Ukay finds, one piece each.</h1>
-      <p>Secondhand clothes, shoes and bags picked by hand. Most pieces have a single unit, so the count you see is what is left.</p>
+      <p>Secondhand clothes, shoes and bags picked by hand, most with a single piece in stock.</p>
     </section>
     <form class="filters" id="filters" role="search">
       <div class="field">
         <label for="search">Search by name</label>
         <input type="search" id="search" name="search" autocomplete="off">
       </div>
-      <div class="field">
-        <label for="category">Category</label>
-        <select id="category" name="categoryId">
-          <option value="">All categories</option>
-        </select>
-      </div>
+      <fieldset class="field">
+        <legend>Category</legend>
+        <div class="chips" id="category">
+          <label class="chip">
+            <input type="radio" name="categoryId" value="" checked>
+            <span>All</span>
+          </label>
+        </div>
+      </fieldset>
     </form>
     <p class="alert" role="alert" id="alert" hidden></p>
     <p class="status" role="status" id="status"></p>
