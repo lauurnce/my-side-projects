@@ -524,8 +524,13 @@ td.list-state {
   margin: 0;
 }
 
-.panel > * + * {
+.panel > * + *,
+.stack > * + * {
   margin-top: var(--space-4);
+}
+
+[tabindex="-1"]:focus-visible {
+  outline: none;
 }
 
 .line-items li {
