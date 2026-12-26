@@ -1,10 +1,11 @@
 :root {
-  --paper: #f2f1ee;
-  --backdrop: #d9dde3;
-  --ink: #191817;
-  --cocoa: #5b3a29;
-  --muted: #5e5c57;
-  --line: #cfcbc4;
+  --paper: #f6f2ec;
+  --backdrop: #e7e1d7;
+  --ink: #2b2825;
+  --sage: #5e6a52;
+  --taupe: #75604d;
+  --muted: #6a645b;
+  --line: #ddd6ca;
   --alert: #a8442b;
   --alert-text: #8a3320;
   --white: #ffffff;
@@ -75,7 +76,7 @@ ul {
 }
 
 a {
-  color: var(--cocoa);
+  color: var(--taupe);
   text-underline-offset: 0.2em;
 }
 
@@ -155,7 +156,7 @@ img {
 
 #site-nav a:hover,
 .link-button:hover {
-  color: var(--cocoa);
+  color: var(--taupe);
 }
 
 #site-nav a[aria-current="page"] {
@@ -273,8 +274,8 @@ textarea {
   justify-content: center;
   min-height: var(--control-height);
   padding: 0 var(--space-5);
-  border: 1px solid var(--ink);
-  background: var(--ink);
+  border: 1px solid var(--sage);
+  background: var(--sage);
   color: var(--paper);
   font: inherit;
   font-weight: 600;
@@ -284,17 +285,19 @@ textarea {
 
 .button:hover {
   background: var(--paper);
-  color: var(--ink);
+  color: var(--sage);
 }
 
 .button-quiet,
 .button-danger {
+  border-color: var(--ink);
   background: none;
   color: var(--ink);
 }
 
 .button-quiet:hover,
 .button-danger:hover {
+  border-color: var(--ink);
   background: var(--ink);
   color: var(--paper);
 }
@@ -370,13 +373,13 @@ td.list-state {
 }
 
 .chip:hover span {
-  border-color: var(--cocoa);
-  color: var(--cocoa);
+  border-color: var(--taupe);
+  color: var(--taupe);
 }
 
 .chip input:checked + span {
-  border-color: var(--ink);
-  background: var(--ink);
+  border-color: var(--sage);
+  background: var(--sage);
   color: var(--paper);
 }
 
@@ -423,7 +426,7 @@ td.list-state {
 }
 
 .product-card[data-stock-state="last"] .product-stock {
-  color: var(--cocoa);
+  color: var(--taupe);
   font-weight: 500;
 }
 
@@ -662,7 +665,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgb(25 24 23 / 0.55);
+  background: rgb(43 40 37 / 0.55);
 }
 
 dialog h2 {
