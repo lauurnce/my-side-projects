@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cart | Ukay Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/cart-page.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">Ukay Shop</a>
+    <nav id="site-nav" aria-label="Main">
+      <ul></ul>
+    </nav>
+  </header>
+  <main id="main">
+    <h1>Your cart</h1>
+    <p class="alert" role="alert" id="alert" hidden></p>
+    <p class="status" role="status" id="status"></p>
+    <div class="cart-layout" id="cart-layout">
+      <section aria-label="Cart items">
+        <ul class="cart-list" id="cart-items"></ul>
+        <p class="cart-total" id="cart-total-line" hidden>Total <span id="cart-total"></span></p>
+      </section>
+      <section class="panel" id="checkout" aria-labelledby="checkout-heading" hidden>
+        <h2 id="checkout-heading">Checkout</h2>
+        <p id="checkout-note" hidden></p>
+        <form class="form-stack" id="checkout-form" novalidate hidden>
+          <div class="field">
+            <label for="shippingAddress">Shipping address</label>
+            <textarea id="shippingAddress" name="shippingAddress" autocomplete="street-address" required maxlength="255" aria-describedby="shippingAddress-error"></textarea>
+            <p class="field-error" id="shippingAddress-error" data-error-for="shippingAddress"></p>
+          </div>
+          <fieldset class="field" aria-describedby="paymentMethod-error">
+            <legend>Payment method</legend>
+            <label class="choice" for="payment-gcash">
+              <input type="radio" id="payment-gcash" name="paymentMethod" value="GCash" required>
+              GCash
+            </label>
+            <label class="choice" for="payment-cod">
+              <input type="radio" id="payment-cod" name="paymentMethod" value="Cash on Delivery" required>
+              Cash on Delivery
+            </label>
+            <p class="field-error" id="paymentMethod-error" data-error-for="paymentMethod"></p>
+          </fieldset>
+          <p class="field-error" data-error-for="items"></p>
+          <button type="submit" class="button">Place order</button>
+        </form>
+      </section>
+    </div>
+    <section class="panel" id="order-placed" aria-labelledby="order-placed-heading" hidden>
+      <h2 id="order-placed-heading">Order placed</h2>
+      <p id="order-placed-text"></p>
+      <p><a class="button" id="order-placed-link" href="orders.html">View my orders</a></p>
+    </section>
+  </main>
+</body>
+</html>
