@@ -111,6 +111,9 @@ async function confirmPayment(formData) {
 
 export function startOrders() {
   handleSubmit(paymentForm, paymentDialogAlert, confirmPayment);
-  statusFilter.addEventListener('change', loadOrders);
+  statusFilter.addEventListener('change', () => {
+    clearAlert(pageAlert);
+    loadOrders();
+  });
   loadOrders();
 }
