@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register | Ukay Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/register.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">Ukay Shop</a>
+    <nav id="site-nav" aria-label="Main">
+      <ul></ul>
+    </nav>
+  </header>
+  <main id="main">
+    <h1>Create an account</h1>
+    <section class="auth-panel" aria-label="Create an account">
+      <form class="form-stack" id="register-form" novalidate>
+        <p class="alert" role="alert" id="alert" hidden></p>
+        <div class="field">
+          <label for="fullName">Full name</label>
+          <input type="text" id="fullName" name="fullName" autocomplete="name" required maxlength="100" aria-describedby="fullName-error">
+          <p class="field-error" id="fullName-error" data-error-for="fullName"></p>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" autocomplete="email" required maxlength="100" aria-describedby="email-error">
+          <p class="field-error" id="email-error" data-error-for="email"></p>
+        </div>
+        <div class="field">
+          <label for="password">Password, at least 8 characters</label>
+          <input type="password" id="password" name="password" autocomplete="new-password" required minlength="8" maxlength="100" aria-describedby="password-error">
+          <p class="field-error" id="password-error" data-error-for="password"></p>
+        </div>
+        <div class="field">
+          <label for="contactNumber">Contact number, digits only</label>
+          <input type="tel" id="contactNumber" name="contactNumber" autocomplete="tel" required pattern="\+?\d{7,14}" aria-describedby="contactNumber-error">
+          <p class="field-error" id="contactNumber-error" data-error-for="contactNumber"></p>
+        </div>
+        <div class="field">
+          <label for="address">Address</label>
+          <textarea id="address" name="address" autocomplete="street-address" required maxlength="255" aria-describedby="address-error"></textarea>
+          <p class="field-error" id="address-error" data-error-for="address"></p>
+        </div>
+        <button type="submit" class="button">Create account</button>
+      </form>
+    </section>
+    <p>Already registered? <a href="login.html">Log in</a></p>
+  </main>
+</body>
+</html>
