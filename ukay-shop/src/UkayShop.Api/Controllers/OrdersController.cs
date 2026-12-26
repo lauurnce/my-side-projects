@@ -82,4 +82,23 @@ public class OrdersController(UkayShopDbContext dbContext, CheckoutService check
 
         return CreatedAtAction(nameof(GetById), new { id = result.OrderId }, order.Value);
     }
+
+    [Authorize(Roles = Roles.Customer)]
+    [HttpGet("mine")]
+    public async Task<ActionResult<IReadOnlyList<CustomerOrderResponse>>> GetMine(CancellationToken cancellationToken)
+    {
+        var userId = CurrentUserId;
+        var rows = await dbContext.Database
+            .SqlQuery<CustomerOrderRow>($"CALL GetOrdersByCustomer({userId})")
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .Select(row => new CustomerOrderResponse(
+                row.OrderId,
+                row.OrderDate,
+                row.OrderStatus,
+                (int)row.TotalItems,
+                row.TotalAmount))
+            .ToList();
+    }
 }
