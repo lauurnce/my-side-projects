@@ -12,6 +12,8 @@ namespace UkayShop.Api.Controllers;
 [Route("api/orders")]
 public class OrdersController(UkayShopDbContext dbContext, CheckoutService checkoutService) : ControllerBase
 {
+    private const string PaymentConfirmedAlert = "Payment Confirmed";
+
     private int CurrentUserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
     [Authorize]
@@ -125,5 +127,31 @@ public class OrdersController(UkayShopDbContext dbContext, CheckoutService check
                 (int)(order.TotalItems ?? 0),
                 order.TotalAmount ?? 0))
             .ToListAsync(cancellationToken);
+    }
+
+    [Authorize(Roles = Roles.Admin)]
+    [HttpPost("{id:int}/confirm-payment")]
+    public async Task<IActionResult> ConfirmPayment(
+        int id,
+        ConfirmPaymentRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!await dbContext.Orders.AnyAsync(order => order.OrderId == id, cancellationToken))
+        {
+            return NotFound();
+        }
+
+        var referenceNumber = request.ReferenceNumber.Trim();
+        var rows = await dbContext.Database
+            .SqlQuery<PaymentAlertRow>($"CALL ConfirmPayment({id}, {referenceNumber})")
+            .ToListAsync(cancellationToken);
+        var alert = rows.Single().Alert;
+
+        if (alert != PaymentConfirmedAlert)
+        {
+            return Problem(statusCode: StatusCodes.Status409Conflict, detail: alert);
+        }
+
+        return NoContent();
     }
 }
