@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My orders | Ukay Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/orders.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">Ukay Shop</a>
+    <nav id="site-nav" aria-label="Main">
+      <ul></ul>
+    </nav>
+  </header>
+  <main id="main">
+    <h1>My orders</h1>
+    <p class="alert" role="alert" id="alert" hidden></p>
+    <div class="orders-layout">
+      <section aria-labelledby="order-list-heading">
+        <h2 class="visually-hidden" id="order-list-heading">Order list</h2>
+        <ul class="order-list" id="orders"></ul>
+      </section>
+      <section class="panel" aria-labelledby="order-detail-heading">
+        <h2 id="order-detail-heading" tabindex="-1">Order detail</h2>
+        <div id="order-detail">
+          <p class="list-state">Choose an order to see its items and payment.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
