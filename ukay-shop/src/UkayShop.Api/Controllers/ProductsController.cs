@@ -151,4 +151,31 @@ public class ProductsController(UkayShopDbContext dbContext) : ControllerBase
 
         return NoContent();
     }
+
+    [Authorize(Roles = AdminRole)]
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        var product = await dbContext.Products.FindAsync([id], cancellationToken);
+
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        var isOrdered = await dbContext.OrderItems
+            .AnyAsync(orderItem => orderItem.ProductId == id, cancellationToken);
+
+        if (isOrdered)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: "This product is part of an existing order and cannot be deleted.");
+        }
+
+        dbContext.Products.Remove(product);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        return NoContent();
+    }
 }
