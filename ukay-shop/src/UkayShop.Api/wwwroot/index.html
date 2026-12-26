@@ -3,12 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ukay Shop</title>
+  <title>Shop | Ukay Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&amp;family=Instrument+Sans:wght@400;600;700&amp;display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/catalog.js"></script>
 </head>
 <body>
-  <header>
-    <h1>Ukay Shop</h1>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="index.html">Ukay Shop</a>
+    <nav id="site-nav" aria-label="Main">
+      <ul></ul>
+    </nav>
   </header>
-  <main></main>
+  <main id="main">
+    <section class="shop-intro">
+      <h1>Ukay finds, one piece each.</h1>
+      <p>Secondhand clothes, shoes and bags picked by hand. Most pieces have a single unit, so the count you see is what is left.</p>
+    </section>
+    <form class="filters" id="filters" role="search">
+      <div class="field">
+        <label for="search">Search by name</label>
+        <input type="search" id="search" name="search" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category" name="categoryId">
+          <option value="">All categories</option>
+        </select>
+      </div>
+    </form>
+    <p class="alert" role="alert" id="alert" hidden></p>
+    <p class="status" role="status" id="status"></p>
+    <section aria-label="Products">
+      <ul class="product-grid" id="products"></ul>
+    </section>
+  </main>
 </body>
 </html>
