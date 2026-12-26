@@ -1,6 +1,7 @@
-using System.Linq.Expressions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 using UkayShop.Api.Data;
 using UkayShop.Api.Dtos;
 using UkayShop.Api.Models.Entities;
@@ -11,6 +12,8 @@ namespace UkayShop.Api.Controllers;
 [Route("api/products")]
 public class ProductsController(UkayShopDbContext dbContext) : ControllerBase
 {
+    private const string AdminRole = "Admin";
+
     private static readonly Expression<Func<Product, ProductResponse>> ToResponse = product =>
         new ProductResponse(
             product.ProductId,
@@ -62,5 +65,65 @@ public class ProductsController(UkayShopDbContext dbContext) : ControllerBase
         }
 
         return product;
+    }
+
+    [Authorize(Roles = AdminRole)]
+    [HttpPost]
+    public async Task<ActionResult<ProductResponse>> Create(
+        ProductRequest request,
+        CancellationToken cancellationToken)
+    {
+        var categoryName = await FindCategoryNameAsync(request.CategoryId, cancellationToken);
+
+        if (categoryName is null)
+        {
+            return CategoryNotFound();
+        }
+
+        var product = new Product();
+        Apply(request, product);
+
+        dbContext.Products.Add(product);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        var response = new ProductResponse(
+            product.ProductId,
+            product.ProductName,
+            product.Brand,
+            product.ItemSize,
+            product.ItemCondition,
+            product.Price,
+            product.StockQuantity,
+            product.ImageUrl,
+            categoryName);
+
+        return CreatedAtAction(nameof(GetById), new { id = product.ProductId }, response);
+    }
+
+    private Task<string?> FindCategoryNameAsync(int categoryId, CancellationToken cancellationToken)
+    {
+        return dbContext.Categories
+            .AsNoTracking()
+            .Where(category => category.CategoryId == categoryId)
+            .Select(category => category.CategoryName)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    private ActionResult CategoryNotFound()
+    {
+        ModelState.AddModelError(nameof(ProductRequest.CategoryId), "The category does not exist.");
+        return ValidationProblem(ModelState);
+    }
+
+    private static void Apply(ProductRequest request, Product product)
+    {
+        product.CategoryId = request.CategoryId;
+        product.ProductName = request.Name.Trim();
+        product.Brand = request.Brand?.Trim();
+        product.ItemSize = request.Size.Trim();
+        product.ItemCondition = request.Condition;
+        product.Price = request.Price;
+        product.StockQuantity = request.Stock;
+        product.ImageUrl = request.ImageUrl?.Trim();
     }
 }
