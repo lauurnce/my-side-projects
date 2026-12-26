@@ -26,3 +26,17 @@ INSERT IGNORE INTO Products (ProductID, CategoryID, ProductName, Brand, ItemSize
 (28, 7, 'Brown Strap Tank Watch', NULL, 'One Size', 'Good', 380.00, 1, 'images/p28.jpg'),
 (29, 7, 'Tortoise Claw Clip', NULL, 'One Size', 'Like New', 60.00, 3, 'images/p29.jpg'),
 (30, 7, 'Cream Claw Clip', NULL, 'One Size', 'Good', 50.00, 2, 'images/p30.jpg');
+
+INSERT IGNORE INTO Products (ProductID, CategoryID, ProductName, Brand, ItemSize, ItemCondition, Price, StockQuantity, ImageURL) VALUES
+(31, 5, 'Black Patent Buckle Flats', NULL, '7', 'Good', 280.00, 1, 'images/p31.jpg'),
+(32, 5, 'Black Patent Ballet Flats', NULL, '8', 'Like New', 320.00, 1, 'images/p32.jpg'),
+(33, 5, 'Burgundy Square-Toe Flats', NULL, '7', 'Good', 260.00, 1, 'images/p33.jpg'),
+(34, 5, 'Burgundy Buckle Loafers', NULL, '8', 'Fair', 220.00, 1, 'images/p34.jpg'),
+(35, 5, 'Black and White Buckle Flats', NULL, '6', 'Good', 240.00, 1, 'images/p35.jpg'),
+(36, 5, 'Brown Suede Ballet Flats', NULL, '7', 'Good', 250.00, 2, 'images/p36.jpg'),
+(37, 5, 'Burgundy Patent Mary Janes', NULL, '8', 'Like New', 340.00, 1, 'images/p37.jpg'),
+(38, 5, 'Blush Leather Ballet Flats', NULL, '6', 'Good', 260.00, 1, 'images/p38.jpg'),
+(39, 5, 'Silver Ballet Flats', NULL, '7', 'Fair', 200.00, 1, 'images/p39.jpg'),
+(40, 5, 'Polka Dot Bow Flats', NULL, '8', 'Good', 230.00, 1, 'images/p40.jpg'),
+(41, 5, 'Navy Leather Ballet Flats', NULL, '9', 'Like New', 360.00, 1, 'images/p41.jpg'),
+(42, 5, 'Navy Suede Ballet Flats', NULL, '7', 'Good', 270.00, 2, 'images/p42.jpg');
