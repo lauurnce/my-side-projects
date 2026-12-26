@@ -179,8 +179,7 @@ main > * + * {
   margin-top: var(--space-5);
 }
 
-.shop-intro p,
-.page-intro {
+.shop-intro p {
   max-width: 34rem;
   margin-top: var(--space-3);
   color: var(--muted);
