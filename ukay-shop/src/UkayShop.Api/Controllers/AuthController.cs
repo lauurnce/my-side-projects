@@ -15,8 +15,6 @@ namespace UkayShop.Api.Controllers;
 [Route("api/auth")]
 public class AuthController(UkayShopDbContext dbContext, IPasswordHasher<User> passwordHasher) : ControllerBase
 {
-    private const string CustomerRole = "Customer";
-
     [HttpPost("register")]
     public async Task<ActionResult<CurrentUserResponse>> Register(
         RegisterRequest request,
@@ -37,7 +35,7 @@ public class AuthController(UkayShopDbContext dbContext, IPasswordHasher<User> p
             Email = email,
             ContactNumber = request.ContactNumber,
             Address = request.Address.Trim(),
-            UserRole = CustomerRole
+            UserRole = Roles.Customer
         };
         user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
 

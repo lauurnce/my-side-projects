@@ -12,8 +12,6 @@ namespace UkayShop.Api.Controllers;
 [Route("api/products")]
 public class ProductsController(UkayShopDbContext dbContext) : ControllerBase
 {
-    private const string AdminRole = "Admin";
-
     private static readonly Expression<Func<Product, ProductResponse>> ToResponse = product =>
         new ProductResponse(
             product.ProductId,
@@ -67,7 +65,7 @@ public class ProductsController(UkayShopDbContext dbContext) : ControllerBase
         return product;
     }
 
-    [Authorize(Roles = AdminRole)]
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost]
     public async Task<ActionResult<ProductResponse>> Create(
         ProductRequest request,
@@ -127,7 +125,7 @@ public class ProductsController(UkayShopDbContext dbContext) : ControllerBase
         product.ImageUrl = request.ImageUrl?.Trim();
     }
 
-    [Authorize(Roles = AdminRole)]
+    [Authorize(Roles = Roles.Admin)]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Update(
         int id,
@@ -152,7 +150,7 @@ public class ProductsController(UkayShopDbContext dbContext) : ControllerBase
         return NoContent();
     }
 
-    [Authorize(Roles = AdminRole)]
+    [Authorize(Roles = Roles.Admin)]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
